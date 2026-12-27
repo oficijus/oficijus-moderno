@@ -305,9 +305,21 @@ def build_mapa_query(tipo, incluir_arquivados=False, mes=None, origem=None):
 
 def get_cfg(conn):
     row = conn.execute("SELECT * FROM configuracoes_oficial WHERE id = 1").fetchone()
-    return dict(row) if row else {
+    if row:
+        d = dict(row)
+        d.setdefault("endereco_oficial", "")
+        d.setdefault("lotacao", "")
+        d.setdefault("setup_concluido", 1 if (d.get("nome_oficial") or "").strip() else 0)
+        return d
+    return {
         "nome_oficial": "",
-        "comarca": "Itanhaém",
+        "comarca": "",
+        "rg": "",
+        "matricula": "",
+        "n_conta": "",
+        "endereco_oficial": "",
+        "lotacao": "",
+        "setup_concluido": 0,
         "ufesp_valor": 38.42,
         "modo_calculo": "ufesp",
         "preco_ato": 0.0,
@@ -430,6 +442,8 @@ class OficijusHandler(BaseHTTPRequestHandler):
                 self.handle_create_rua(body)
             elif path == "/api/importar":
                 self.handle_importar(body)
+            elif path == "/api/setup":
+                self.handle_setup(body)
             else:
                 self.send_json({"erro": "Endpoint não encontrado"}, HTTPStatus.NOT_FOUND)
         except Exception as e:
@@ -448,6 +462,8 @@ class OficijusHandler(BaseHTTPRequestHandler):
                 self.handle_update_rua(int(path.split("/")[-1]), body)
             elif path == "/api/config":
                 self.handle_update_config(body)
+            elif path == "/api/setup":
+                self.handle_setup(body)
             else:
                 self.send_json({"erro": "Endpoint não encontrado"}, HTTPStatus.NOT_FOUND)
         except Exception as e:
@@ -1360,6 +1376,40 @@ class OficijusHandler(BaseHTTPRequestHandler):
         finally:
             conn.close()
 
+    def handle_setup(self, b):
+        nome = str(b.get("nome_oficial") or "").strip()
+        matricula = str(b.get("matricula") or "").strip()
+        comarca = str(b.get("comarca") or "").strip()
+        if not nome or not matricula or not comarca:
+            self.send_json({"erro": "Preencha Nome completo, Matrícula TJSP e Cidade / Comarca."}, HTTPStatus.BAD_REQUEST)
+            return
+        conn = get_conn()
+        try:
+            ufesp_val = max(0.0, to_float(b.get("ufesp_valor", 38.42), 38.42))
+            conn.execute(
+                """
+                UPDATE configuracoes_oficial SET
+                    nome_oficial=?, comarca=?, rg=?, matricula=?, n_conta=?,
+                    endereco_oficial=?, lotacao=?, ufesp_valor=?, modo_calculo='ufesp',
+                    setup_concluido=1, atualizado_em=datetime('now','localtime')
+                WHERE id = 1
+                """,
+                (
+                    nome,
+                    comarca,
+                    str(b.get("rg") or "").strip(),
+                    matricula,
+                    str(b.get("n_conta") or "").strip(),
+                    str(b.get("endereco_oficial") or "").strip(),
+                    str(b.get("lotacao") or "").strip(),
+                    ufesp_val,
+                ),
+            )
+            conn.commit()
+            self.send_json(get_cfg(conn))
+        finally:
+            conn.close()
+
     def handle_update_config(self, b):
         conn = get_conn()
         try:
@@ -1367,24 +1417,31 @@ class OficijusHandler(BaseHTTPRequestHandler):
             if modo not in ("ufesp", "legado"):
                 modo = "ufesp"
             ufesp_val = max(0.0, to_float(b.get("ufesp_valor", 38.42), 38.42))
+            nome = str(b.get("nome_oficial") or "").strip()
+            setup_done = 1 if nome else 0
             conn.execute(
                 """
                 UPDATE configuracoes_oficial SET
                     nome_oficial=?, comarca=?, rg=?, matricula=?, n_conta=?,
+                    endereco_oficial=?, lotacao=?,
                     preco_ato=?, preco_gasolina=?, ufesp_valor=?, modo_calculo=?,
+                    setup_concluido=?,
                     atualizado_em=datetime('now','localtime')
                 WHERE id = 1
                 """,
                 (
-                    b.get("nome_oficial", ""),
-                    b.get("comarca", ""),
-                    b.get("rg", ""),
-                    b.get("matricula", ""),
-                    b.get("n_conta", ""),
+                    nome,
+                    str(b.get("comarca") or "").strip(),
+                    str(b.get("rg") or "").strip(),
+                    str(b.get("matricula") or "").strip(),
+                    str(b.get("n_conta") or "").strip(),
+                    str(b.get("endereco_oficial") or "").strip(),
+                    str(b.get("lotacao") or "").strip(),
                     to_float(b.get("preco_ato", 0)),
                     to_float(b.get("preco_gasolina", 0)),
                     ufesp_val,
                     modo,
+                    setup_done,
                 ),
             )
             conn.commit()

@@ -33,7 +33,8 @@
   };
 
   const PLACEHOLDERS = [
-    "{{NOME_OFICIAL}}", "{{COMARCA}}", "{{MATRICULA}}", "{{RG}}", "{{N_CONTA}}",
+    "{{NOME_OFICIAL}}", "{{COMARCA}}", "{{LOTACAO}}", "{{ENDERECO_OFICIAL}}",
+    "{{MATRICULA}}", "{{RG}}", "{{N_CONTA}}",
     "{{SISTEMA_ORIGEM}}", "{{CUMPRIMENTO_MODALIDADE}}", "{{UFESP_QTD}}",
     "{{PROCESSO}}", "{{PROCESSO_SAJ}}", "{{MANDADO}}", "{{AUTOR}}", "{{REU}}",
     "{{ACAO}}", "{{TIPO_ACAO}}", "{{VARA}}", "{{ENDERECO}}", "{{BAIRRO}}",
@@ -646,7 +647,9 @@
     const protegida = Boolean(Number(d.testemunha_protegida));
     const map = {
       NOME_OFICIAL: cfg.nome_oficial || "Oficial de Justiça",
-      COMARCA: cfg.comarca || "Itanhaém",
+      COMARCA: cfg.comarca || "Comarca",
+      LOTACAO: cfg.lotacao || "—",
+      ENDERECO_OFICIAL: cfg.endereco_oficial || "—",
       MATRICULA: cfg.matricula || "—",
       RG: cfg.rg || "—",
       N_CONTA: cfg.n_conta || "—",
@@ -1111,8 +1114,10 @@
         <form id="cfg-form">
           <div class="form-grid">
             <label class="field span-2"><span>Nome do Oficial</span><input name="nome_oficial" value="${esc(cfg.nome_oficial)}" /></label>
-            <label class="field"><span>Comarca</span><input name="comarca" value="${esc(cfg.comarca)}" /></label>
-            <label class="field"><span>Matrícula</span><input name="matricula" value="${esc(cfg.matricula)}" /></label>
+            <label class="field"><span>Comarca / Cidade</span><input name="comarca" value="${esc(cfg.comarca)}" /></label>
+            <label class="field"><span>Matrícula TJSP</span><input name="matricula" value="${esc(cfg.matricula)}" /></label>
+            <label class="field span-2"><span>Lotação (Central / SADM / Vara)</span><input name="lotacao" value="${esc(cfg.lotacao)}" /></label>
+            <label class="field span-2"><span>Endereço do Oficial</span><input name="endereco_oficial" value="${esc(cfg.endereco_oficial)}" /></label>
             <label class="field"><span>RG</span><input name="rg" value="${esc(cfg.rg)}" /></label>
             <label class="field"><span>Nº da Conta</span><input name="n_conta" value="${esc(cfg.n_conta)}" /></label>
             <label class="field"><span>Valor da UFESP 2026 (R$)</span><input name="ufesp_valor" type="number" step="0.01" value="${esc(cfg.ufesp_valor ?? 38.42)}" /></label>
@@ -1236,9 +1241,26 @@
       loadMandados();
     });
 
+    $("#onboarding-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const body = readForm(e.target);
+        state.config = await api("/api/setup", { method: "POST", body: JSON.stringify(body) });
+        $("#sidebar-comarca").textContent = `${state.config.comarca || "Comarca"} • UFESP ${fmtMoney(state.config.ufesp_valor || 38.42)}`;
+        $("#onboarding-overlay").classList.remove("open");
+        toast(`Bem-vindo(a), ${state.config.nome_oficial}! Dados salvos localmente.`, "success");
+        switchView("dashboard");
+      } catch (err) {
+        toast(`Erro: ${err.message}`, "error");
+      }
+    });
+
     try {
       state.config = await api("/api/config");
       $("#sidebar-comarca").textContent = `${state.config.comarca || "Comarca"} • UFESP ${fmtMoney(state.config.ufesp_valor || 38.42)}`;
+      if (!Number(state.config.setup_concluido) || !(state.config.nome_oficial || "").trim()) {
+        $("#onboarding-overlay").classList.add("open");
+      }
     } catch {}
     switchView("dashboard");
   }

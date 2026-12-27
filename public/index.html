@@ -557,6 +557,58 @@
     </div>
   </div>
 
+  <!-- Tela de Entrada / Primeiro Acesso (Onboarding) -->
+  <div class="onboarding-overlay no-print" id="onboarding-overlay">
+    <div class="onboarding-card">
+      <div class="onboarding-head">
+        <div class="brand-mark" style="background:var(--primary);color:#fff;width:44px;height:44px;font-size:22px">⚖</div>
+        <div>
+          <h2>Bem-vindo ao OFICIJUS Moderno</h2>
+          <p class="muted" style="margin:2px 0 0">Configure seus dados uma única vez. Tudo fica salvo <strong>100% localmente</strong> no seu computador (SQLite) para preencher suas certidões e mapas automaticamente.</p>
+        </div>
+      </div>
+
+      <form id="onboarding-form" class="form-grid" style="margin-top:18px">
+        <label class="field span-2">
+          <span>Nome completo *</span>
+          <input name="nome_oficial" required placeholder="Ex.: Maria Aparecida Silva" />
+        </label>
+        <label class="field">
+          <span>Matrícula TJSP *</span>
+          <input name="matricula" required placeholder="Ex.: 123456" />
+        </label>
+        <label class="field">
+          <span>Cidade / Comarca *</span>
+          <input name="comarca" required placeholder="Ex.: Santos / Itanhaém / São Paulo" />
+        </label>
+        <label class="field span-2">
+          <span>Lotação (Central / SADM / Vara)</span>
+          <input name="lotacao" placeholder="Ex.: SADM — Central de Mandados" />
+        </label>
+        <label class="field span-2">
+          <span>Endereço</span>
+          <input name="endereco_oficial" placeholder="Ex.: Rua Exemplo, 123 — Centro — SP" />
+        </label>
+        <label class="field">
+          <span>RG</span>
+          <input name="rg" placeholder="Opcional" />
+        </label>
+        <label class="field">
+          <span>Nº da Conta / Banco</span>
+          <input name="n_conta" placeholder="Opcional" />
+        </label>
+        <label class="field">
+          <span>Valor UFESP 2026 (R$)</span>
+          <input name="ufesp_valor" type="number" step="0.01" value="38.42" />
+        </label>
+        <div class="field" style="justify-content:flex-end">
+          <button type="submit" class="btn btn-primary" style="justify-content:center;padding:10px 16px">Salvar e Entrar no Sistema →</button>
+        </div>
+      </form>
+      <div class="muted" style="margin-top:12px;font-size:11.5px">🔒 Nenhum dado é enviado para a internet ou para terceiros. Você pode editar tudo depois em <em>Configurações</em>.</div>
+    </div>
+  </div>
+
   <!-- Área dedicada à impressão de Mapas / Documentos -->
   <div id="print-area" class="print-only"></div>
 

@@ -9,6 +9,7 @@ import sqlite3
 
 from migrate import MODELOS_PADRAO, SCHEMA_SQL
 from upgrade_infoeproc_v21 import upgrade as upgrade_v21
+from upgrade_onboarding import upgrade as upgrade_onboarding
 from upgrade_tjsp_2026 import upgrade as upgrade_2026
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -41,6 +42,7 @@ def main():
 
     upgrade_2026(DB_PATH)
     upgrade_v21(DB_PATH)
+    upgrade_onboarding(DB_PATH)
     print(f"Banco limpo inicializado em {DB_PATH}")
 
 

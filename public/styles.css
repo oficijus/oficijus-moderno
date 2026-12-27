@@ -388,6 +388,19 @@ tbody tr:last-child td { border-bottom: 0; }
   padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
   margin-bottom: 14px;
 }
+.onboarding-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: linear-gradient(135deg, rgba(15, 41, 66, 0.94), rgba(15, 23, 42, 0.92));
+  display: none; align-items: center; justify-content: center; padding: 20px;
+  backdrop-filter: blur(4px);
+}
+.onboarding-overlay.open { display: flex; }
+.onboarding-card {
+  background: var(--surface); border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+  width: min(620px, 100%); padding: 28px 30px; max-height: 92vh; overflow-y: auto;
+}
+.onboarding-head { display: flex; gap: 14px; align-items: center; }
+.onboarding-head h2 { margin: 0; font-size: 20px; color: var(--primary); }
 
 .doc-actions { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
 .doc-preview {
