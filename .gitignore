@@ -1,0 +1,23 @@
+# Dados locais e arquivos sensíveis (NUNCA versionar!)
+data/*.db
+data/*.db-*
+data/*.bak
+data/*.json
+*.mdb
+*.accdb
+*.ldb
+*.laccdb
+*.csv
+
+# Segredos / ambiente
+.env
+.env.*
+*.pem
+*.key
+
+# Python / SO
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+Thumbs.db

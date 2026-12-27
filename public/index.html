@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OFICIJUS Moderno — Gestão de Mandados e Mapas</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar no-print">
+      <div class="brand">
+        <div class="brand-mark">⚖</div>
+        <div>
+          <div class="brand-title">OFICIJUS</div>
+          <div class="brand-sub" id="sidebar-comarca">Itanhaém • Local</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-view="dashboard"><span>📊</span> Painel do Dia</button>
+        <button class="nav-item" data-view="mandados"><span>📄</span> Mandados</button>
+        <button class="nav-item" data-view="mapas"><span>🗺️</span> Mapas & Fechamento</button>
+        <button class="nav-item" data-view="modelos"><span>✍️</span> Modelos</button>
+        <button class="nav-item" data-view="ruas"><span>📍</span> Rotas / Ruas</button>
+        <button class="nav-item" data-view="importar"><span>📥</span> Importar Central</button>
+        <button class="nav-item" data-view="config"><span>⚙️</span> Configurações</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="privacy-badge">🔒 100% Local • SQLite</div>
+        <button class="btn btn-ghost btn-sm" id="btn-guia-excecoes">🆘 Guia de Exceções</button>
+        <button class="btn btn-ghost btn-sm" id="btn-backup-sidebar">⬇ Backup do Banco</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar no-print">
+        <div>
+          <h1 id="page-title">Painel do Dia</h1>
+          <p class="page-sub" id="page-sub">Resumo operacional dos mandados e fechamento de mapas</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-secondary" id="btn-quick-import">📥 Importar</button>
+          <button class="btn btn-primary" id="btn-novo-mandado">+ Novo Mandado</button>
+        </div>
+      </header>
+
+      <section id="view-dashboard" class="view active"></section>
+      <section id="view-mandados" class="view"></section>
+      <section id="view-mapas" class="view"></section>
+      <section id="view-modelos" class="view"></section>
+      <section id="view-ruas" class="view"></section>
+      <section id="view-importar" class="view"></section>
+      <section id="view-config" class="view"></section>
+    </main>
+  </div>
+
+  <!-- Slide-over Drawer para editar/criar Mandado -->
+  <div class="backdrop no-print" id="drawer-backdrop"></div>
+  <aside class="drawer no-print" id="mandado-drawer">
+    <div class="drawer-header">
+      <div>
+        <h2 id="drawer-title">Novo Mandado</h2>
+        <div class="drawer-sub" id="drawer-subtitle"></div>
+      </div>
+      <button class="icon-btn" id="drawer-close" title="Fechar">✕</button>
+    </div>
+
+    <div class="drawer-tabs">
+      <button class="tab-btn active" data-tab="dados">Dados</button>
+      <button class="tab-btn" data-tab="certidao">Certidão & Atos</button>
+      <button class="tab-btn" data-tab="guia">Guia & Valores</button>
+      <button class="tab-btn" data-tab="imprimir">Emitir Doc.</button>
+    </div>
+
+    <form id="mandado-form" class="drawer-body">
+      <input type="hidden" name="id" />
+
+      <div class="tab-pane active" data-pane="dados">
+        <div class="form-grid">
+          <label class="field">
+            <span>Nº Processo</span>
+            <input name="processo" placeholder="Ex.: 0000000-00.2026.8.26.0266" />
+          </label>
+          <label class="field">
+            <span>Processo SAJ</span>
+            <input name="processo_saj" />
+          </label>
+          <label class="field">
+            <span>Sistema de Origem</span>
+            <select name="sistema_origem">
+              <option value="SAJPG5">SAJPG5 (inserção manual CDM)</option>
+              <option value="eproc">eproc (integração automática CDM)</option>
+              <option value="SEEU">SEEU (padrão CNJ)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Nº Mandado / $cumprimentoNumero (SEEU)</span>
+            <input name="mandado_num" placeholder="Obrigatório p/ SEEU" />
+          </label>
+          <label class="field">
+            <span>Meio / Processo 2</span>
+            <input name="processo_meio" />
+          </label>
+          <label class="field span-2">
+            <span>Autor / Exequente</span>
+            <input name="autor" />
+          </label>
+          <label class="field span-2">
+            <span>Réu / Executado / Destinatário</span>
+            <input name="reu" />
+          </label>
+          <label class="field">
+            <span>CPF / Doc</span>
+            <input name="cpf" />
+          </label>
+          <label class="field">
+            <span>Telefone do Réu</span>
+            <input name="telefone_reu" />
+          </label>
+          <label class="field">
+            <span>Ação</span>
+            <input name="acao" />
+          </label>
+          <label class="field">
+            <span>Tipo de Ação</span>
+            <input name="tipo_acao" />
+          </label>
+          <label class="field">
+            <span>Competência</span>
+            <input name="competencia" />
+          </label>
+          <label class="field">
+            <span>Vara</span>
+            <input name="vara" />
+          </label>
+          <label class="field">
+            <span>Zona / Setor</span>
+            <input name="zona" />
+          </label>
+          <label class="field">
+            <span>Classificação</span>
+            <input name="classificacao" list="lista-classificacao" />
+            <datalist id="lista-classificacao">
+              <option value="Réu Preso"></option>
+              <option value="Comum"></option>
+              <option value="Urgente"></option>
+              <option value="Plantão"></option>
+            </datalist>
+          </label>
+          <label class="field span-2">
+            <span>Endereço</span>
+            <textarea name="endereco" rows="2"></textarea>
+          </label>
+          <label class="field">
+            <span>Bairro</span>
+            <input name="bairro" />
+          </label>
+          <label class="field">
+            <span>Status do Endereço</span>
+            <select name="endereco_status">
+              <option value="ativo">Ativo (manter em ausência temporária)</option>
+              <option value="inativo">Inativo (somente mudança definitiva)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Nível de Sigilo (eproc 0–5)</span>
+            <select name="nivel_sigilo">
+              <option value="0">0 — Autos Públicos</option>
+              <option value="1">1 — Segredo de Justiça</option>
+              <option value="2">2 — Restrito à Procuradorias</option>
+              <option value="3">3 — Restrito à Vara</option>
+              <option value="4">4 — Restrito a alguns usuários</option>
+              <option value="5">5 — Restrito ao Juiz</option>
+            </select>
+          </label>
+          <label class="check span-2"><input type="checkbox" name="testemunha_protegida" /> <strong>Testemunha Protegida</strong> (mascara nome/endereço ao gerar certidão)</label>
+          <label class="field">
+            <span>Distância (Km)</span>
+            <input name="km" type="number" step="0.1" />
+          </label>
+          <label class="field">
+            <span>Data Carga</span>
+            <input name="carga_data" type="date" />
+          </label>
+          <label class="field">
+            <span>Vencimento</span>
+            <input name="vencimento_data" type="date" />
+          </label>
+          <label class="field">
+            <span>Audiência</span>
+            <input name="audiencia_data" type="date" />
+          </label>
+          <label class="field">
+            <span>Finalidade</span>
+            <input name="finalidade" />
+          </label>
+          <label class="field span-2">
+            <span>Bem / Objeto (Penhora, Busca e Apreensão)</span>
+            <textarea name="bem" rows="2"></textarea>
+          </label>
+          <label class="field">
+            <span>Depositário</span>
+            <input name="depositario" />
+          </label>
+          <label class="field">
+            <span>Data da Penhora</span>
+            <input name="data_penhora" type="date" />
+          </label>
+          <label class="field">
+            <span>Advogado</span>
+            <input name="advogado" />
+          </label>
+          <label class="field">
+            <span>Escritório</span>
+            <input name="escritorio_adv" />
+          </label>
+          <label class="field">
+            <span>Fone Advogado</span>
+            <input name="fone_adv" />
+          </label>
+          <label class="field">
+            <span>E-mail Advogado</span>
+            <input name="email_adv" />
+          </label>
+        </div>
+      </div>
+
+      <div class="tab-pane" data-pane="certidao">
+        <div class="form-grid">
+          <label class="field">
+            <span>Situação</span>
+            <select name="situacao">
+              <option value="Aguardando Cumprimento">Aguardando Cumprimento</option>
+              <option value="Distribuído">Distribuído</option>
+              <option value="Cumprido - Ato positivo">Cumprido - Ato positivo</option>
+              <option value="Cumprido - Ato negativo">Cumprido - Ato negativo</option>
+              <option value="Cumprido">Cumprido</option>
+              <option value="Devolvido sem cumprimento">Devolvido sem cumprimento</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Resultado da Certidão</span>
+            <select name="resultado">
+              <option value="pendente">Pendente</option>
+              <option value="positiva">Positiva</option>
+              <option value="negativa">Negativa</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Data do Cumprimento (campo) *</span>
+            <input name="data_cumprimento" type="date" title="Data efetiva em campo — usada pela CDM e prazos (Infoeproc 78/166)" />
+          </label>
+          <label class="field">
+            <span>Data de Devolução / Juntada</span>
+            <input name="devolucao_data" type="date" />
+          </label>
+          <label class="field">
+            <span>Nº de Atos</span>
+            <input name="num_atos" type="number" min="0" step="1" />
+          </label>
+          <label class="field">
+            <span>Litros de Gasolina</span>
+            <input name="litros_gasolina" type="number" min="0" step="0.1" />
+          </label>
+          <label class="field">
+            <span>Valor da Diligência (R$)</span>
+            <input name="diligencia_valor" type="number" min="0" step="0.01" />
+          </label>
+          <label class="field">
+            <span>Status CDM</span>
+            <select id="lote-cdm-status">
+              <option value="">(Manter atual)</option>
+              <option value="pronto">Pronto p/ envio</option>
+              <option value="enviado">Enviado à CDM</option>
+              <option value="devolvido_central">Devolvido pela Central</option>
+              <option value="retificado">Retificado</option>
+              <option value="aprovado">Aprovado / Arquivado</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Sistema de Origem</span>
+            <select id="lote-origem">
+              <option value="">(Manter atual)</option>
+              <option value="SAJPG5">SAJPG5</option>
+              <option value="eproc">eproc</option>
+              <option value="SEEU">SEEU</option>
+            </select>
+          </label>
+          <label class="field span-2">
+            <span>Texto da Certidão / Procedimento</span>
+            <textarea name="procedimento" rows="6" placeholder="Descreva o cumprimento ou diligência realizada..."></textarea>
+          </label>
+          <label class="field span-2">
+            <span>Justificativa (ex.: mais de 1 ato, dilação de prazo)</span>
+            <textarea name="justificativa" rows="2"></textarea>
+          </label>
+        </div>
+
+        <div class="checks-row">
+          <label class="check"><input type="checkbox" name="devolvido" /> Devolvido</label>
+          <label class="check"><input type="checkbox" name="devolvido_hoje" /> Devolvidos Hoje</label>
+          <label class="check"><input type="checkbox" name="ninguem_residencia" /> Ninguém na residência</label>
+          <label class="check"><input type="checkbox" name="arquivado_mapa" /> Arquivado em Mapa</label>
+        </div>
+
+        <div class="cdm-box">
+          <div class="cdm-box-title">🏛️ Controle CDM (Comunicado Conjunto nº 928/2026)</div>
+          <div class="form-grid">
+            <label class="field">
+              <span>Status na CDM</span>
+              <select name="cdm_status">
+                <option value="rascunho">Em posse / Rascunho</option>
+                <option value="pronto">Pronto p/ envio</option>
+                <option value="enviado">Enviado à CDM</option>
+                <option value="devolvido_central">Devolvido pela Central</option>
+                <option value="retificado">Retificado</option>
+                <option value="aprovado">Aprovado / Arquivado</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Enviado em (data/hora)</span>
+              <input name="cdm_enviado_em" placeholder="Automático ao enviar" />
+            </label>
+            <label class="field span-2">
+              <span>Motivo de devolução pela Central (se houver)</span>
+              <input name="cdm_motivo_devolucao" placeholder="Ex.: data divergente, guia ausente, retificar ato..." />
+            </label>
+          </div>
+          <div id="drawer-alertas-box"></div>
+        </div>
+      </div>
+
+      <div class="tab-pane" data-pane="guia">
+        <div class="form-grid">
+          <label class="field">
+            <span>Forma de Pagamento</span>
+            <select name="forma_pagamento">
+              <option value="Justiça Gratuita">Justiça Gratuita</option>
+              <option value="Justiça Paga">Justiça Paga</option>
+              <option value="Fazenda">Fazenda</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Nº da Guia / GRD</span>
+            <input name="num_guia" />
+          </label>
+          <label class="field span-2">
+            <span>Modalidade UFESP (Padrão TJSP 2026)</span>
+            <select name="cumprimento_modalidade">
+              <option value="deslocamento">Com deslocamento — 3 UFESPs</option>
+              <option value="remoto">Exclusivamente remoto / sede — 1 UFESP</option>
+              <option value="complementar">Complementar (remoto → deslocamento) — 2 UFESPs</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Qtd. UFESPs</span>
+            <input name="ufesp_qtd" type="number" min="0" step="0.5" />
+          </label>
+          <label class="field">
+            <span>Valor UFESP (Configurações)</span>
+            <input id="drawer-ufesp-ref" type="text" readonly style="background:#f8fafc" />
+          </label>
+          <label class="field">
+            <span>Preço do Ato — legado (R$)</span>
+            <input name="preco_ato" type="number" min="0" step="0.01" />
+          </label>
+          <label class="field">
+            <span>Preço do Litro — legado (R$)</span>
+            <input name="preco_gasolina" type="number" min="0" step="0.01" />
+          </label>
+          <label class="field">
+            <span>Valor Depositado Caixa (R$)</span>
+            <input name="valor_caixa" type="number" min="0" step="0.01" />
+          </label>
+          <label class="field">
+            <span>Valor Depositado Banespa (R$)</span>
+            <input name="valor_banespa" type="number" min="0" step="0.01" />
+          </label>
+        </div>
+
+        <div class="calc-box" id="drawer-calc-box">
+          <div><span>À Receber</span><strong id="calc-receber">R$ 0,00</strong></div>
+          <div><span>Depositado</span><strong id="calc-depositado">R$ 0,00</strong></div>
+          <div><span>Falta (Margeado)</span><strong id="calc-falta">R$ 0,00</strong></div>
+          <div><span>Resta (Excedente)</span><strong id="calc-resta">R$ 0,00</strong></div>
+        </div>
+
+        <div class="checks-row">
+          <label class="check"><input type="checkbox" name="justica_gratuita" /> Justiça Gratuita</label>
+          <label class="check"><input type="checkbox" name="fazenda" /> Fazenda</label>
+          <label class="check"><input type="checkbox" name="guia_paga" /> Guia Paga</label>
+          <label class="check"><input type="checkbox" name="pagto_correto" /> Pagto Correto</label>
+          <label class="check"><input type="checkbox" name="pagto_parcial" /> Pagto Parcial</label>
+          <label class="check"><input type="checkbox" name="margeado" /> Margeado</label>
+          <label class="check"><input type="checkbox" name="margeado_pago" /> Margeado Pago</label>
+          <label class="check"><input type="checkbox" name="diligencia_completa" /> Dilig. Completa</label>
+        </div>
+      </div>
+
+      <div class="tab-pane" data-pane="imprimir">
+        <div class="form-grid">
+          <label class="field span-2">
+            <span>Escolha o modelo de documento</span>
+            <select id="select-modelo-print"></select>
+          </label>
+        </div>
+        <div class="doc-actions">
+          <button type="button" class="btn btn-primary" id="btn-gerar-doc">Gerar Pré-visualização</button>
+          <button type="button" class="btn btn-secondary" id="btn-imprimir-doc">🖨️ Imprimir / Salvar PDF</button>
+          <button type="button" class="btn btn-ghost" id="btn-copiar-doc">📋 Copiar Texto</button>
+        </div>
+        <textarea id="doc-preview-text" class="doc-preview" rows="16" placeholder="Clique em 'Gerar Pré-visualização' para preencher automaticamente o modelo com os dados deste mandado."></textarea>
+      </div>
+    </form>
+
+    <div class="drawer-footer">
+      <button type="button" class="btn btn-danger btn-sm" id="btn-devolver-sc" style="display:none" title="Infoeproc 177 — fluxo separado">↩️ Devolver s/ Cump.</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-excluir-mandado" style="display:none;color:var(--danger)">🗑 Excluir</button>
+      <div class="spacer"></div>
+      <button type="button" class="btn btn-secondary" id="drawer-cancel">Cancelar</button>
+      <button type="button" class="btn btn-primary" id="drawer-save">Salvar Mandado</button>
+    </div>
+  </aside>
+
+  <!-- Modal de Certificação em Lote -->
+  <div class="modal-backdrop no-print" id="lote-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Certificação / Ação em Lote (<span id="lote-count">0</span> mandados)</h3>
+        <button class="icon-btn" id="lote-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted">Substitui com segurança as antigas rotinas <code>LOTE_CDP</code>, <code>LOTE_INSS</code> e atualizações manuais. Campos em branco não serão alterados.</p>
+        <div class="form-grid">
+          <label class="field">
+            <span>Resultado</span>
+            <select id="lote-resultado">
+              <option value="">(Manter atual)</option>
+              <option value="positiva">Positiva</option>
+              <option value="negativa">Negativa</option>
+              <option value="pendente">Pendente</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Nº de Atos</span>
+            <input id="lote-atos" type="number" min="0" placeholder="(Manter)" />
+          </label>
+          <label class="field">
+            <span>Data de Devolução</span>
+            <input id="lote-devolucao-data" type="date" />
+          </label>
+          <label class="field">
+            <span>Status CDM</span>
+            <select id="lote-cdm-status">
+              <option value="">(Manter atual)</option>
+              <option value="pronto">Pronto p/ envio</option>
+              <option value="enviado">Enviado à CDM</option>
+              <option value="devolvido_central">Devolvido pela Central</option>
+              <option value="retificado">Retificado</option>
+              <option value="aprovado">Aprovado / Arquivado</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Sistema de Origem</span>
+            <select id="lote-origem">
+              <option value="">(Manter atual)</option>
+              <option value="SAJPG5">SAJPG5</option>
+              <option value="eproc">eproc</option>
+              <option value="SEEU">SEEU</option>
+            </select>
+          </label>
+          <label class="field span-2">
+            <span>Texto da Certidão / Procedimento</span>
+            <textarea id="lote-procedimento" rows="4" placeholder="Opcional: texto padrão para aplicar aos selecionados..."></textarea>
+          </label>
+          <label class="field span-2">
+            <span>Justificativa</span>
+            <input id="lote-justificativa" placeholder="Opcional" />
+          </label>
+        </div>
+        <div class="checks-row">
+          <label class="check"><input type="checkbox" id="lote-devolvido" /> Marcar como Devolvido</label>
+          <label class="check"><input type="checkbox" id="lote-devolvido-hoje" /> Marcar em "Devolvidos Hoje"</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="lote-cancel">Cancelar</button>
+        <button class="btn btn-primary" id="lote-apply">Aplicar em Lote</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Devolver sem Cumprimento (Infoeproc 177) -->
+  <div class="modal-backdrop no-print" id="sc-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>↩️ Devolver sem Cumprimento (Infoeproc nº 177)</h3>
+        <button class="icon-btn" id="sc-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="alert-item erro" style="margin-bottom:12px">
+          ⛔ <strong>Atenção:</strong> no eproc, <strong>NÃO</strong> use a tela comum de Certificar para devolver mandado sem cumprimento — isso trava o item de condução e gera ressarcimento indevido na CDM. Use sempre o ícone de seta anti-horária (<em>Devolver sem cumprimento</em>).
+        </div>
+        <label class="field">
+          <span>Motivo obrigatório (máx. 255 caracteres)</span>
+          <textarea id="sc-motivo" rows="4" maxlength="255" placeholder="Ex.: irregularidade na emissão, item de recolhimento incorreto, zona diversa, solicitação da unidade..."></textarea>
+        </label>
+        <div class="muted" style="text-align:right;margin-top:4px"><span id="sc-count">0</span> / 255 caracteres</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="sc-cancel">Cancelar</button>
+        <button class="btn btn-danger" id="sc-confirm">Confirmar Devolução s/ Cumprimento</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Guia Rápido de Exceções Multi-Sistema -->
+  <div class="modal-backdrop no-print" id="guia-modal">
+    <div class="modal" style="width:min(720px, 100%)">
+      <div class="modal-header">
+        <h3>🆘 Guia Rápido de Exceções (eproc • SAJ-PG5 • SEEU • CDM)</h3>
+        <button class="icon-btn" id="guia-close">✕</button>
+      </div>
+      <div class="modal-body" style="max-height:70vh;overflow-y:auto">
+        <div class="guide-grid">
+          <div class="guide-card">
+            <h4>eproc — Sincronização CDM (07h00 / 19h00)</h4>
+            <p>Não é instantânea. A CDM só lê a <strong>Data do Cumprimento</strong> (mês 1º a 31). <strong>Justiça Gratuita (SMG):</strong> apenas 1 envio por mês/oficial. <strong>Justiça Paga (SGF):</strong> exclusão cancela apenas o último envio.</p>
+          </div>
+          <div class="guide-card">
+            <h4>eproc — Erro de Sequencialidade</h4>
+            <p>Ocorre quando a capa está arquivada, suspensa ou remetida. <strong>Não contorne</strong> por outros menus: solicite ao Cartório a reativação temporária da tramitação.</p>
+          </div>
+          <div class="guide-card">
+            <h4>eproc — Complementação / Devolução s/ Cumprimento</h4>
+            <p>Complementar: <em>Gestão de Mandados → Mandados Devolvidos → Complementar certificação</em>. Sem cumprimento: use exclusivamente o botão <em>Devolver sem cumprimento</em> (gera <code>MAND SEM CUMPRIMENTO</code>).</p>
+          </div>
+          <div class="guide-card">
+            <h4>SAJ-PG5 — Mandado fora da fila</h4>
+            <p>Menu <em>Expediente → Emissão de Documentos</em> → categoria <em>Certidões do Oficial de Justiça</em> → informe o processo → aba <em>Dados</em> → ajuste a situação, assine e libere nos autos.</p>
+          </div>
+          <div class="guide-card">
+            <h4>SAJ-PG5 — Retificação (Devolvidos p/ Oficial)</h4>
+            <p><em>Visualizar autos</em> → em <em>Peças aguardando liberação</em>, marque a certidão errada → <strong>Tornar sem efeito</strong> → altere os atos/emita nova certidão → devolva para a Central.</p>
+          </div>
+          <div class="guide-card">
+            <h4>SEEU — Tentativas e PDF</h4>
+            <p>Clique na <strong>data/hora de ordenação</strong> para abrir. Todas as datas (1ª, 2ª e 3ª tentativas) devem ser posteriores à expedição. Limite de anexo: <strong>PDF até 5 MB</strong>.</p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="guia-ok">Entendi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Área dedicada à impressão de Mapas / Documentos -->
+  <div id="print-area" class="print-only"></div>
+
+  <div id="toast-container" class="no-print"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
