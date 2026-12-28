@@ -8,6 +8,18 @@ Aplicação web **100% local e offline** (Python stdlib + SQLite + HTML/CSS/JS p
 >
 > **🎥 Vídeo explicativo:** **[Assistir ao vídeo do manual no Google Drive](https://drive.google.com/file/d/1izvsBABbdyPDl6gGTZAO35ok232yeCwE/view?usp=sharing)** *(também acessível na Tela de Entrada e no menu lateral do app)*.
 
+## História do Projeto — Mensagem do Autor
+
+Olá, colegas!
+
+Meu nome é **Nelson Prado Junior**. Fui oficial de justiça por **40 anos** e hoje estou aposentado.
+
+Durante mais de **20 anos**, construí e evoluí um programa em Microsoft Access que me atendeu muito bem na rotina de mandados, certidões e mapas. No final de **2024**, com a iminência da implantação do **eproc**, comecei a destrinchar e transformar esse sistema para acompanhar os novos rumos da tecnologia. Em **fevereiro de 2025**, chegou a hora de me aposentar — e acabei saindo antes mesmo de ter acesso ao eproc.
+
+Todo este trabalho de atualização foi feito **já aposentado e sem acesso direto ao sistema**. Por isso, deixo este projeto aberto e gratuito para que vocês, que estão na ativa, possam colocá-lo à prova na prática. Fiquem à vontade para **baixar, testar, formular perguntas, solicitar esclarecimentos, fazer críticas e pedir as implantações** que julgarem necessárias.
+
+Um **Feliz Ano Novo e um ótimo 2027** a todos os colegas!
+
 ## Principais Recursos
 
 - **Painel do Dia (TJSP 2026):** KPIs clicáveis (em posse, atrasados, réu preso, devolvidos pela Central, SAJPG5 pendente de lançamento manual na CDM, alertas Anti-Devolução, Mapa JG pendente) e indicador da próxima janela de sincronização **`eproc → CDM` (`07h00` / `19h00`)**.
