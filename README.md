@@ -39,3 +39,11 @@ python server.py
 ```
 
 Acesse **http://127.0.0.1:8765** no navegador.
+
+## Autoria e Créditos
+
+Idealizado e criado por **Nelson Prado Junior** ([`oficijus`](https://github.com/oficijus)).
+
+## Licença
+
+Distribuído sob a licença **MIT** — veja o arquivo [`LICENSE`](LICENSE) para mais detalhes. Você pode usar, estudar, modificar e redistribuir este projeto, **mantendo os créditos e o aviso de copyright originais**.

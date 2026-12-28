@@ -110,6 +110,16 @@ html, body {
   border: 1px solid rgba(255,255,255,0.2);
 }
 .sidebar-footer .btn-ghost:hover { background: rgba(255,255,255,0.1); }
+.credits-line {
+  font-size: 11px;
+  color: #94a3b8;
+  text-align: center;
+  line-height: 1.4;
+  padding-top: 4px;
+}
+.credits-line strong { color: #e2e8f0; }
+.credits-line a { color: #93c5fd; text-decoration: none; }
+.credits-line a:hover { text-decoration: underline; }
 
 /* Main */
 .main {
