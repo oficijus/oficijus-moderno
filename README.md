@@ -8,6 +8,16 @@ Aplicação web **100% local e offline** (Python stdlib + SQLite + HTML/CSS/JS p
 >
 > **🎥 Vídeo explicativo:** **[Assistir ao vídeo do manual no Google Drive](https://drive.google.com/file/d/1izvsBABbdyPDl6gGTZAO35ok232yeCwE/view?usp=sharing)** *(também acessível na Tela de Entrada e no menu lateral do app)*.
 
+## ⬇️ Download Direto (.zip) — para quem não usa GitHub
+
+Não precisa entender de GitHub, Git nem banco de dados:
+
+1. **Clique aqui para baixar o arquivo pronto:** **[`OFICIJUS-Moderno-v2.1.zip`](https://github.com/oficijus/oficijus-moderno/releases/latest/download/OFICIJUS-Moderno-v2.1.zip)**
+2. **Extraia (descompacte)** a pasta em qualquer lugar do seu computador (ex.: `Documentos\OFICIJUS`).
+3. **Dê um duplo clique em `iniciar.bat`.**
+   - Na primeira vez, ele **cria o banco local automaticamente** e já abre a **Tela de Entrada** no navegador para você preencher seus dados!
+   - *(Único pré-requisito gratuito no Windows: ter o [Python](https://www.python.org/downloads/) instalado — na instalação, marque **"Add python.exe to PATH"**.)*
+
 ## História do Projeto — Mensagem do Autor
 
 Olá, colegas!

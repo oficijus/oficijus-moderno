@@ -19,7 +19,14 @@ Guia prático para Oficiais de Justiça utilizarem o **OFICIJUS Moderno** no dia
 ### Requisitos
 - **Python 3.10 ou superior** instalado no computador (não é necessário rodar `pip install`).
 
-### Como instalar e abrir
+### Opção mais fácil (Download direto `.zip` — sem precisar saber GitHub)
+1. Baixe **[`OFICIJUS-Moderno-v2.1.zip`](https://github.com/oficijus/oficijus-moderno/releases/latest/download/OFICIJUS-Moderno-v2.1.zip)**.
+2. Clique com o botão direito no `.zip` → **Extrair Tudo...** (ex.: em `Documentos\OFICIJUS`).
+3. Dê um duplo clique em **`iniciar.bat`**.
+   - Ele cria automaticamente o banco SQLite limpo no primeiro uso e já abre o navegador na **Tela de Entrada**!
+   - *(Se o Windows avisar que o Python não está instalado, baixe gratuitamente em [python.org/downloads](https://www.python.org/downloads/) e marque a caixinha **"Add python.exe to PATH"** durante a instalação.)*
+
+### Opção para quem usa Git (avançado)
 1. Baixe ou clone o repositório:
    ```bash
    git clone https://github.com/oficijus/oficijus-moderno.git
