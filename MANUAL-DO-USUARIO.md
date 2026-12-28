@@ -2,6 +2,8 @@
 
 Guia prático para Oficiais de Justiça utilizarem o **OFICIJUS Moderno** no dia a dia como **copiloto local da Controladoria Digital de Mandados (CDM)**, com cálculo **UFESP**, suporte multi-sistema (**SAJPG5**, **eproc** e **SEEU**) e pré-validação **Anti-Devolução**.
 
+> **🎥 Vídeo explicativo:** **[Clique aqui para assistir ao vídeo do manual (Google Drive)](https://drive.google.com/file/d/1izvsBABbdyPDl6gGTZAO35ok232yeCwE/view?usp=sharing)** — também disponível pelo botão **`▶ Assistir vídeo explicativo`** na Tela de Entrada e **`🎥 Vídeo do Manual`** no menu lateral do sistema.
+
 ---
 
 ## 1. Visão Geral e Privacidade

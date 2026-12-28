@@ -1158,6 +1158,21 @@
     $("#btn-quick-import").addEventListener("click", () => switchView("importar"));
     $("#btn-backup-sidebar").addEventListener("click", () => (window.location.href = "/api/backup"));
     $("#btn-guia-excecoes").addEventListener("click", () => $("#guia-modal").classList.add("open"));
+
+    // Vídeo Explicativo do Manual (lazy load para manter o app rápido e offline-safe)
+    const VIDEO_EMBED_URL = "https://drive.google.com/file/d/1izvsBABbdyPDl6gGTZAO35ok232yeCwE/preview";
+    const openVideo = () => {
+      $("#video-iframe").src = VIDEO_EMBED_URL;
+      $("#video-modal").classList.add("open");
+    };
+    const closeVideo = () => {
+      $("#video-modal").classList.remove("open");
+      $("#video-iframe").src = "";
+    };
+    $("#btn-video-manual")?.addEventListener("click", openVideo);
+    $("#btn-video-onboarding")?.addEventListener("click", openVideo);
+    $("#video-close")?.addEventListener("click", closeVideo);
+    $("#video-modal")?.addEventListener("click", (e) => { if (e.target.id === "video-modal") closeVideo(); });
     $("#guia-close").addEventListener("click", () => $("#guia-modal").classList.remove("open"));
     $("#guia-ok").addEventListener("click", () => $("#guia-modal").classList.remove("open"));
 

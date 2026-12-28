@@ -5,6 +5,8 @@ Aplicação web **100% local e offline** (Python stdlib + SQLite + HTML/CSS/JS p
 > **Privacidade / LGPD:** nenhum dado real, banco SQLite (`data/*.db`), backup (`*.bak`), arquivo `.mdb`/`.accdb` ou credencial é versionado neste repositório. O servidor escuta exclusivamente em `127.0.0.1`.
 >
 > **Manual completo:** veja o **[Manual do Usuário (`MANUAL-DO-USUARIO.md`)](MANUAL-DO-USUARIO.md)** com o passo a passo de instalação, uso diário, mapas CDM, UFESP, exceções e backup.
+>
+> **🎥 Vídeo explicativo:** **[Assistir ao vídeo do manual no Google Drive](https://drive.google.com/file/d/1izvsBABbdyPDl6gGTZAO35ok232yeCwE/view?usp=sharing)** *(também acessível na Tela de Entrada e no menu lateral do app)*.
 
 ## Principais Recursos
 
