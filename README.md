@@ -3,6 +3,8 @@
 Aplicação web **100% local e offline** (Python stdlib + SQLite + HTML/CSS/JS puro) para gestão de mandados, certidões, diligências e pré-conferência de mapas para Oficiais de Justiça — projetada como **copiloto local da Controladoria Digital de Mandados (CDM)** do TJSP.
 
 > **Privacidade / LGPD:** nenhum dado real, banco SQLite (`data/*.db`), backup (`*.bak`), arquivo `.mdb`/`.accdb` ou credencial é versionado neste repositório. O servidor escuta exclusivamente em `127.0.0.1`.
+>
+> **Manual completo:** veja o **[Manual do Usuário (`MANUAL-DO-USUARIO.md`)](MANUAL-DO-USUARIO.md)** com o passo a passo de instalação, uso diário, mapas CDM, UFESP, exceções e backup.
 
 ## Principais Recursos
 
